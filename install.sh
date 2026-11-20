@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Ставит скиллы ссылками для агентов, которые читают ~/.agents/skills/ (Codex, Gemini CLI, Copilot CLI).
+# Ставит скиллы ссылками для агентов, которые читают ~/.agents/skills/ (по их документации — Codex, Gemini CLI, Copilot CLI; не проверено).
 # Claude Code ставит репозиторий как плагин — см. README.
 set -euo pipefail
+shopt -s nullglob
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
 TARGET="${AGENTS_SKILLS_DIR:-$HOME/.agents/skills}"
@@ -11,6 +12,10 @@ link_skill() {
   local link="$TARGET/$(basename "$source")"
   if [[ -e "$link" && ! -L "$link" ]]; then
     echo "пропущено: $link — не ссылка, не трогаю"
+    return
+  fi
+  if [[ -L "$link" && "$(readlink "$link")" != "$source" ]]; then
+    echo "пропущено: $link — ссылка на $(readlink "$link"), не трогаю"
     return
   fi
   ln -sfn "$source" "$link"

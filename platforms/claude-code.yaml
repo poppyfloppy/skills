@@ -11,8 +11,10 @@ review:
   fallback: {model: opus, effort: xhigh}     # если primary отказал по лимитам или кредитам; opus — последний Opus
   resume: SendMessage тому же агенту после сброса лимита
 
-skills:  # вспомогательные скиллы, если установлены
+skills:  # вспомогательные скиллы, если установлены; где класть документы и когда остановиться — по dev-process
+  spec: superpowers:brainstorming                    # разговор об идее; результат — в SPEC.md и дорожную карту
+  plan: superpowers:writing-plans                    # план — в docs/plans/, после записи — PR и ждать мерджа
+  execute: superpowers:subagent-driven-development   # задача — один PR, ревью задачи — на модели из review
   tdd: superpowers:test-driven-development
-  plan: superpowers:writing-plans
 
 project_instructions: CLAUDE.md  # файл инструкций проекта на этой платформе

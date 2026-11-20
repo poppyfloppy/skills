@@ -6,12 +6,14 @@ platform: generic
 review:
   how: свежий субагент; если субагентов нет — новая сессия агента с тем же заданием
   skill: null
-  primary: {model: лучшая доступная, effort: самый высокий, который позволяют лимиты}
+  primary: {model: лучшая доступная, effort: "самый высокий, который позволяют лимиты"}
   fallback: {model: следующая по качеству, effort: высокий}
   resume: продолжить того же агента, если платформа умеет; иначе — заново с тем же заданием
 
 skills:
-  tdd: null
+  spec: null
   plan: null
+  execute: null
+  tdd: null
 
 project_instructions: AGENTS.md
