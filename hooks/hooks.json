@@ -1,0 +1,15 @@
+{
+  "description": "Правила общения и профиль платформы Claude Code — в каждую сессию",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}
