@@ -5,7 +5,7 @@
 platform: claude-code
 
 review:
-  how: свежий субагент через инструмент Agent, не текущая сессия
+  how: свежий субагент через инструмент Agent с параметрами model и effort, не текущая сессия
   skill: superpowers:requesting-code-review  # если плагин superpowers установлен
   primary: {model: fable, effort: high}      # Fable на xhigh быстро сжигает лимиты (решение 2026-11-17)
   fallback: {model: opus, effort: xhigh}     # если primary отказал по лимитам или кредитам; opus — последний Opus
