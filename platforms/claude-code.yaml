@@ -1,0 +1,20 @@
+# Профиль платформы: Claude Code.
+# Всё, что зависит от вендора и харнесса. Скиллы ссылаются на эти ключи, а не на модели;
+# сменить модель или вендора — поправить этот файл.
+
+platform: claude-code
+
+review:
+  how: свежий субагент через инструмент Agent с параметрами model и effort, не текущая сессия
+  skill: superpowers:requesting-code-review  # если плагин superpowers установлен
+  primary: {model: fable, effort: high}      # Fable на xhigh быстро сжигает лимиты (решение 2026-11-17)
+  fallback: {model: opus, effort: xhigh}     # если primary отказал по лимитам или кредитам; opus — последний Opus
+  resume: SendMessage тому же агенту после сброса лимита
+
+skills:  # вспомогательные скиллы, если установлены; где класть документы и когда остановиться — по dev-process
+  spec: superpowers:brainstorming                    # разговор об идее; результат — в SPEC.md и дорожную карту
+  plan: superpowers:writing-plans                    # план — в docs/plans/, после записи — PR и ждать мерджа
+  execute: superpowers:subagent-driven-development   # задача — один PR, ревью задачи — на модели из review
+  tdd: superpowers:test-driven-development
+
+project_instructions: CLAUDE.md  # файл инструкций проекта на этой платформе
