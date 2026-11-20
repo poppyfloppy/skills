@@ -17,6 +17,7 @@
 - **Продукт** описан в спеке (`SPEC.md`), порядок работ — в дорожной карте (`docs/roadmap.md`): версии, у каждой — PR и «Готово, когда». Это продуктовый бэклог. Новая идея сначала попадает туда, а не в код.
 - **Каждая версия — отдельная сессия агента.** Она начинается с записки `docs/handoff.md`, затем PR плана версии, затем инкременты.
 - **Каждый инкремент — ветка и PR в `main`**: TDD, код по стилю, ревью свежим субагентом перед PR. Мерджит только пользователь, своим словом на каждый PR.
+- **Выпуск** — если у проекта есть выпуски: `main` → `rc` (проверка релиз-кандидата) → `prod` с тегом `v<версия>`, исправления возвращаются из `rc` в `main`.
 - **Версия закрывается запиской** с заданием на следующую версию, и сессия останавливается.
 - **После версии с новой функциональностью — техническая версия x.y.1** по бэклогу техдолга `docs/tech-debt.md`. Это технический бэклог.
 
@@ -31,7 +32,7 @@
 | Пишется или ревьюится код | [code-style](skills/code-style/SKILL.md) |
 | Закрывается версия, начинается сессия по записке, сессия сменяется посреди работы, найден техдолг | [version-handoff](skills/version-handoff/SKILL.md) |
 
-Шаблоны документов проекта: [SPEC.md](skills/dev-process/templates/SPEC.md), [roadmap.md](skills/dev-process/templates/roadmap.md), [plan.md](skills/dev-process/templates/plan.md), [handoff.md](skills/version-handoff/templates/handoff.md), [tech-debt.md](skills/version-handoff/templates/tech-debt.md).
+Шаблоны документов проекта: [SPEC.md](skills/dev-process/templates/SPEC.md), [roadmap.md](skills/dev-process/templates/roadmap.md), [plan.md](skills/dev-process/templates/plan.md), [handoff.md](skills/version-handoff/templates/handoff.md), [tech-debt.md](skills/version-handoff/templates/tech-debt.md); описание PR — [pr.md](skills/dev-flow/templates/pr.md).
 
 ## Как подключить к проекту
 
