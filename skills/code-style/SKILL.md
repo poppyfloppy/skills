@@ -24,8 +24,7 @@ description: Используй, когда пишешь, правишь или 
 ## Было → стало
 
 ```python
-# Было: вложенность, магические числа и строки, словарь без схемы;
-# событие неизвестного типа уходит дальше молча
+# Вызывающий код получает словари с полным содержимым события.
 def stream_events(conn):
     while True:
         try:
@@ -41,50 +40,52 @@ def stream_events(conn):
 ```
 
 ```python
-# Стало: плоский цикл по случаям, помощники с одной задачей, константы, перечисление, модель;
-# событие неизвестного типа — ошибка разбора сразу, а не сбой где-то дальше
+import json
 from collections.abc import Iterator
-from enum import StrEnum
-
-from pydantic import BaseModel
+from typing import Any
 
 from .transport import Connection
 
 IDLE_TIMEOUT_S = 15  # сервер шлёт пинг раз в 10 с — запас на сеть
 DATA_PREFIX = "data:"  # префикс строки данных в протоколе SSE
+END_EVENT = "end"  # маркер конца потока
 
 
-class EventType(StrEnum):
-    PROGRESS = "progress"
-    END = "end"
-
-
-class Event(BaseModel):
-    type: EventType
-    line: str = ""
-
-
-def stream_events(conn: Connection) -> Iterator[Event]:
-    while not conn.closed:
-        event = _parse_event(_read_line(conn))
-        if event is None:  # тишина, пинг или комментарий
-            continue
-        if event.type is EventType.END:
+def stream_events(conn: Connection) -> Iterator[dict[str, Any]]:
+    for payload in _payloads(conn):
+        event = json.loads(payload)
+        if event["type"] == END_EVENT:
             return
         yield event
 
 
-def _read_line(conn: Connection) -> str | None:
-    try:
-        return conn.readline(timeout=IDLE_TIMEOUT_S)
-    except TimeoutError:
-        return None
+def _payloads(conn: Connection) -> Iterator[str]:
+    while True:
+        try:
+            line = conn.readline(timeout=IDLE_TIMEOUT_S)
+        except TimeoutError:
+            if conn.closed:
+                return
+            continue
+        if line and line.startswith(DATA_PREFIX):
+            yield line.removeprefix(DATA_PREFIX)
+```
+
+У протокола могут появиться новые типы и поля. Тест фиксирует, что потребитель по-прежнему получает их в словаре и что маркер конца завершает поток.
+
+```python
+from unittest.mock import Mock
 
 
-def _parse_event(line: str | None) -> Event | None:
-    if not line or not line.startswith(DATA_PREFIX):
-        return None
-    return Event.model_validate_json(line.removeprefix(DATA_PREFIX))
+def test_stream_events_preserves_payload():
+    conn = Mock(closed=False)
+    conn.readline.side_effect = [
+        TimeoutError(),
+        ": ping",
+        'data:{"type":"custom","count":3}',
+        'data:{"type":"end"}',
+    ]
+    assert list(stream_events(conn)) == [{"type": "custom", "count": 3}]
 ```
 
 ## Перед коммитом и ревью

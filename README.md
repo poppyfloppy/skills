@@ -19,9 +19,9 @@
 - **Каждый инкремент — ветка и PR в `main`**: TDD, код по стилю, ревью свежим субагентом перед PR. Мерджит только пользователь, своим словом на каждый PR.
 - **Выпуск** — если у проекта есть выпуски: `main` → `rc` (проверка релиз-кандидата) → `prod` с тегом `v<версия>`, исправления возвращаются из `rc` в `main`.
 - **Версия закрывается запиской** с заданием на следующую версию, и сессия останавливается.
-- **После версии с новой функциональностью — техническая версия x.y.1** по бэклогу техдолга `docs/tech-debt.md`. Это технический бэклог.
+- **Техническая версия x.y.1** следует за функциональной, если на неё назначены пункты в `docs/tech-debt.md`.
 
-Подробности каждого пункта — в скиллах, здесь только карта.
+При переходе на другой компьютер передай рабочую ветку через `origin` и укажи в записке подтверждённый SHA. Для одновременной работы используй отдельную ветку на задачу. Порядок передачи и возобновления работы — в [version-handoff](skills/version-handoff/SKILL.md).
 
 ## Когда что открывать
 
@@ -32,7 +32,7 @@
 | Пишется или ревьюится код | [code-style](skills/code-style/SKILL.md) |
 | Закрывается версия, начинается сессия по записке, сессия сменяется посреди работы, найден техдолг | [version-handoff](skills/version-handoff/SKILL.md) |
 
-Шаблоны документов проекта: [SPEC.md](skills/dev-process/templates/SPEC.md), [roadmap.md](skills/dev-process/templates/roadmap.md), [plan.md](skills/dev-process/templates/plan.md), [handoff.md](skills/version-handoff/templates/handoff.md), [tech-debt.md](skills/version-handoff/templates/tech-debt.md); описание PR — [pr.md](skills/dev-flow/templates/pr.md).
+Для документов проекта используй шаблоны [SPEC.md](skills/dev-process/templates/SPEC.md), [roadmap.md](skills/dev-process/templates/roadmap.md), [plan.md](skills/dev-process/templates/plan.md), [handoff.md](skills/version-handoff/templates/handoff.md) и [tech-debt.md](skills/version-handoff/templates/tech-debt.md). Описание обычного PR лежит в [pr.md](skills/dev-flow/templates/pr.md), для выпуска используй [release-pr.md](skills/dev-flow/templates/release-pr.md).
 
 ## Как подключить к проекту
 
@@ -40,7 +40,7 @@
 
 **В новом проекте** первый шаг — `dev-process`, шаг 1: спека, дорожная карта и короткий `DEVELOPMENT.md` с особенностями проекта (команды тестов и линтера, что где лежит), всё до кода.
 
-**Установкой** — тогда правила и профиль попадают в каждую сессию сами, а скиллы срабатывают по описанию без ссылки.
+**Установкой.** Скиллы срабатывают по описанию. Для правил и профиля способ подключения зависит от агента.
 
 ### Claude Code
 
@@ -59,6 +59,12 @@ Claude Code подхватывает плагин со следующей сес
 ```bash
 git -C ~/.claude/skills/skills pull
 ```
+
+### Codex
+
+На каждом компьютере из локального клона выполни `bash install.sh`. Codex подхватывает ссылки из `~/.agents/skills/`. Для общих правил добавь в `~/.codex/AGENTS.md` инструкцию читать `rules/communication.md`, `rules/process.md` и `platforms/generic.yaml` из этого клона, указав его абсолютный путь. Если процесс нужен только одному проекту, положи инструкцию в его `AGENTS.md`.
+
+Чтобы получить опубликованные обновления, выполни `git pull --ff-only` в чистом клоне скиллов на основной ветке каждого компьютера. Существующие ссылки ведут на обновлённые файлы. [Загрузка скиллов в Codex](https://developers.openai.com/codex/skills/)
 
 ### Другие агенты
 
