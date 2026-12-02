@@ -35,6 +35,8 @@
 | Любая правка кода, спеки или документации; коммит, ветка, PR, ревью, мердж | [dev-flow](skills/dev-flow/SKILL.md) |
 | Пишется или ревьюится код | [code-style](skills/code-style/SKILL.md) |
 | Закрывается версия, начинается сессия по записке, сессия сменяется посреди работы, найден техдолг | [version-handoff](skills/version-handoff/SKILL.md) |
+| Нужна ретроспектива сессии или разбор причин повторной работы | [retro](skills/retro/SKILL.md) |
+| Нужен архитектурный обзор границ модулей и стоимости изменений | [improve-codebase-architecture](skills/improve-codebase-architecture/SKILL.md) |
 
 Шаблоны документов проекта: [SPEC.md](skills/dev-process/templates/SPEC.md), [roadmap.md](skills/dev-process/templates/roadmap.md), [plan.md](skills/dev-process/templates/plan.md), [handoff.md](skills/version-handoff/templates/handoff.md), [tech-debt.md](skills/version-handoff/templates/tech-debt.md); описание PR — [pr.md](skills/dev-flow/templates/pr.md).
 
@@ -59,6 +61,8 @@ git clone https://github.com/poppyfloppy/skills.git ~/.claude/skills/skills
 ```
 
 Claude Code подхватывает плагин со следующей сессии (`skills@skills-dir`), скиллы видны как `skills:dev-process`, `skills:dev-flow`, `skills:version-handoff`, `skills:code-style`.
+
+Для отдельных разборов доступны `skills:retro` и `skills:improve-codebase-architecture`.
 
 Обновить:
 
@@ -85,7 +89,7 @@ bash install.sh
 
 | Часть | Что |
 |---|---|
-| `skills/` | четыре скилла с шаблонами — общие, без названий моделей |
+| `skills/` | скиллы с шаблонами — общие, без названий моделей |
 | `rules/` | правила для каждой сессии: общение и карта процесса |
 | `platforms/` | профили платформ: всё, что зависит от вендора; сменить модель ревью — поправить профиль |
 | `.claude-plugin/`, `hooks/` | обёртка Claude Code |
