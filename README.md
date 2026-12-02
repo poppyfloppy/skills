@@ -33,6 +33,7 @@
 |---|---|
 | Новый проект, новая версия, новая идея, «что дальше?» | [dev-process](skills/dev-process/SKILL.md) |
 | Любая правка кода, спеки или документации; коммит, ветка, PR, ревью, мердж | [dev-flow](skills/dev-flow/SKILL.md) |
+| Пользователь наблюдает сбой на приёмке, обычная проверка агента его не воспроизводит | [diagnosing-bugs](skills/diagnosing-bugs/SKILL.md) |
 | Пишется или ревьюится код | [code-style](skills/code-style/SKILL.md) |
 | Закрывается версия, начинается сессия по записке, сессия сменяется посреди работы, найден техдолг | [version-handoff](skills/version-handoff/SKILL.md) |
 
@@ -58,7 +59,7 @@
 git clone https://github.com/poppyfloppy/skills.git ~/.claude/skills/skills
 ```
 
-Claude Code подхватывает плагин со следующей сессии (`skills@skills-dir`), скиллы видны как `skills:dev-process`, `skills:dev-flow`, `skills:version-handoff`, `skills:code-style`.
+Claude Code подхватывает плагин со следующей сессии (`skills@skills-dir`), скиллы видны как `skills:dev-process`, `skills:dev-flow`, `skills:version-handoff`, `skills:code-style`, `skills:diagnosing-bugs`.
 
 Обновить:
 
@@ -85,7 +86,7 @@ bash install.sh
 
 | Часть | Что |
 |---|---|
-| `skills/` | четыре скилла с шаблонами — общие, без названий моделей |
+| `skills/` | скиллы с шаблонами — общие, без названий моделей |
 | `rules/` | правила для каждой сессии: общение и карта процесса |
 | `platforms/` | профили платформ: всё, что зависит от вендора; сменить модель ревью — поправить профиль |
 | `.claude-plugin/`, `hooks/` | обёртка Claude Code |
