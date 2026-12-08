@@ -6,13 +6,17 @@ import sys
 from pathlib import Path
 
 
+def reject_non_json_number(token: str) -> None:
+    raise ValueError(f"Недопустимое в JSON число: {token}")
+
+
 def experimental_enabled(project_root: Path) -> bool:
     config = project_root / ".dev-flow.json"
     try:
-        settings = json.loads(config.read_text(encoding="utf-8"))
+        settings = json.loads(config.read_text(encoding="utf-8"), parse_constant=reject_non_json_number)
     except FileNotFoundError:
         return False
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         print(f"{config}: {error}. Используется обычный режим.", file=sys.stderr)
         return False
 

@@ -36,7 +36,12 @@ class FlowModeTest(unittest.TestCase):
                 self.assertEqual(result.stderr, "")
 
     def test_invalid_config_reports_problem_and_uses_default(self):
-        for contents in ["{", "[]", '{"experimental":"true"}', '{"experimental":1}']:
+        for contents in [
+            "{", "[]", '{"experimental":"true"}', '{"experimental":1}',
+            '{"experimental":true,"other":NaN}',
+            '{"experimental":true,"other":Infinity}',
+            '{"experimental":true,"other":-Infinity}',
+        ]:
             with self.subTest(contents=contents):
                 self.config.write_text(contents, encoding="utf-8")
                 result = self.read_mode()
