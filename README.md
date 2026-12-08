@@ -33,12 +33,22 @@
 |---|---|
 | Новый проект, новая версия, новая идея, «что дальше?» | [dev-process](skills/dev-process/SKILL.md) |
 | Любая правка кода, спеки или документации; коммит, ветка, PR, ревью, мердж | [dev-flow](skills/dev-flow/SKILL.md) |
-| В плане версии или в `DEVELOPMENT.md` включён пилот «Эскалация», либо пользователь вызвал его явно | [escalation](skills/escalation/SKILL.md) |
+| В проекте включён экспериментальный режим | [Активные эксперименты и история решений](experiments/README.md) |
 | Пользователь наблюдает сбой на приёмке, обычная проверка агента его не воспроизводит | [dev-flow — расхождение на приёмке](skills/dev-flow/SKILL.md#расхождение-на-приёмке) |
 | Пишется или ревьюится код | [code-style](skills/code-style/SKILL.md) |
 | Закрывается версия, начинается сессия по записке, сессия сменяется посреди работы, найден техдолг | [version-handoff](skills/version-handoff/SKILL.md) |
 
 Шаблоны документов проекта: [SPEC.md](skills/dev-process/templates/SPEC.md), [roadmap.md](skills/dev-process/templates/roadmap.md), [plan.md](skills/dev-process/templates/plan.md), [handoff.md](skills/version-handoff/templates/handoff.md), [tech-debt.md](skills/version-handoff/templates/tech-debt.md); описание PR — [pr.md](skills/dev-flow/templates/pr.md).
+
+## Параметр experimental
+
+По умолчанию действует обычный процесс. Чтобы попробовать весь набор активных экспериментов, добавь в корень проекта файл `.dev-flow.json`:
+
+```json
+{ "experimental": true }
+```
+
+Значение `false` или отсутствие файла включает обычный режим. Переключатель действует в пределах проекта. Проверь выбранный режим командой `python3 <путь-к-клону-процесса>/scripts/flow-mode.py <корень-проекта>`. Какие правила сейчас проходят пилот и как разобрать результаты, описано в [журнале экспериментов](experiments/README.md).
 
 ## Как подключить к проекту
 

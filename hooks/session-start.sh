@@ -13,6 +13,11 @@ for rules in "$ROOT"/rules/*.md; do
   echo
 done
 
+project_dir="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+if [[ -f "$project_dir/.dev-flow.json" ]] && command -v python3 >/dev/null; then
+  python3 "$ROOT/scripts/flow-mode.py" "$project_dir"
+fi
+
 [[ -f "$PROFILE" ]] || exit 0
 printf '## Платформа\n\nПрофиль платформы для скиллов dev-process, dev-flow, version-handoff и code-style:\n\n```yaml\n'
 cat "$PROFILE"
