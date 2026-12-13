@@ -1,5 +1,6 @@
 """Check project mode selection through the CLI and session hook."""
 
+import json
 import os
 import subprocess
 import sys
@@ -49,13 +50,20 @@ class FlowModeTest(unittest.TestCase):
                 self.assertEqual(result.stdout.strip(), "experimental=false")
                 self.assertIn(".dev-flow.json", result.stderr)
 
-    def run_session_hook(self, contents='{"experimental":true}', *, start_dir=None, plugin_root=ROOT):
+    def run_session_hook(
+        self, contents='{"experimental":true}', *, start_dir=None, plugin_root=ROOT, event=""
+    ):
         self.config.write_text(contents, encoding="utf-8")
         return subprocess.run(
             ["bash", ROOT / "hooks/session-start.sh"],
             cwd=ROOT, check=True, text=True, capture_output=True,
-            env={**os.environ, "CLAUDE_PROJECT_DIR": str(start_dir or self.project),
-                 "CLAUDE_PLUGIN_ROOT": str(plugin_root)},
+            input=event,
+            env={
+                **os.environ,
+                "CLAUDE_PROJECT_DIR": str(start_dir or self.project),
+                "CLAUDE_PLUGIN_ROOT": str(plugin_root),
+                "GIT_CEILING_DIRECTORIES": str(self.project.resolve().parent),
+            },
         ).stdout
 
     def test_session_hook_uses_current_project(self):
@@ -71,6 +79,21 @@ class FlowModeTest(unittest.TestCase):
         output = self.run_session_hook('{"experimental":false}', start_dir=subdir)
         self.assertIn("experimental=false", output.splitlines())
         self.assertNotIn("experimental=true", output.splitlines())
+
+    def test_session_hook_uses_current_checkout_after_compaction(self):
+        checkout = self.project / "other checkout"
+        subprocess.run(["git", "init", "-q", checkout], check=True)
+        (checkout / self.config.name).write_text('{"experimental":false}', encoding="utf-8")
+        output = self.run_session_hook(event=json.dumps({"source": "compact", "cwd": str(checkout)}))
+        self.assertIn("experimental=false", output.splitlines())
+        self.assertNotIn("experimental=true", output.splitlines())
+
+    def test_bad_session_event_preserves_profile_without_guessing_mode(self):
+        output = self.run_session_hook(event="{")
+        self.assertNotIn("Traceback", output)
+        self.assertNotIn("experimental=true", output.splitlines())
+        self.assertIn("Проверь .dev-flow.json", output)
+        self.assertIn("platform: claude-code", output.splitlines())
 
     def test_session_hook_reports_invalid_config_in_context(self):
         output = self.run_session_hook('{"experimental":"true"}')

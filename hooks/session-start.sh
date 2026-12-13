@@ -12,8 +12,9 @@ print_flow_mode() {
   local reader="$ROOT/scripts/flow-mode.py"
   [[ -f "$reader" ]] || return 1
   command -v python3 >/dev/null || return 1
+  unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR
   # SessionStart передаёт в контекст только stdout, включая предупреждение о неверном JSON.
-  python3 "$reader" "$1" 2>&1
+  python3 "$reader" --session-start "${CLAUDE_PROJECT_DIR:-$PWD}" 2>&1
 }
 
 for rules in "$ROOT"/rules/*.md; do
@@ -21,13 +22,10 @@ for rules in "$ROOT"/rules/*.md; do
   echo
 done
 
-start_dir="${CLAUDE_PROJECT_DIR:-$PWD}"
-project_dir=$(git -C "$start_dir" rev-parse --show-toplevel 2>/dev/null) || project_dir="$start_dir"
-if [[ -f "$project_dir/.dev-flow.json" ]]; then
-  print_flow_mode "$project_dir" || echo 'Проверь .dev-flow.json по правилам процесса.'
-fi
+printf 'Инструкции процесса — %s/README.md\n' "$ROOT"
+print_flow_mode || echo 'Проверь .dev-flow.json по правилам процесса.'
 
 [[ -f "$PROFILE" ]] || exit 0
-printf '## Платформа\n\nПрофиль платформы для скиллов dev-process, dev-flow, version-handoff и code-style:\n\n```yaml\n'
+printf '## Платформа\n\n```yaml\n'
 cat "$PROFILE"
 printf '```\n'
