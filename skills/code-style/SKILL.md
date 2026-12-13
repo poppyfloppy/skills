@@ -24,6 +24,8 @@ description: Используй, когда пишешь, правишь или 
 
 ## Было → стало
 
+В примере транспорт возвращает одну строку за вызов. Каждое сообщение помещается в одну строку `data:` с JSON. Пустая строка `""` означает конец потока, а после таймаута чтение можно повторить.
+
 ```python
 # Было: вложенность, магические числа и строки, словарь без схемы;
 # событие неизвестного типа уходит дальше молча
@@ -67,7 +69,10 @@ class Event(BaseModel):
 
 def stream_events(conn: Connection) -> Iterator[Event]:
     while not conn.closed:
-        event = _parse_event(_read_line(conn))
+        line = _read_line(conn)
+        if line == "":
+            return
+        event = _parse_event(line)
         if event is None:  # тишина, пинг или комментарий
             continue
         if event.type is EventType.END:
@@ -83,7 +88,7 @@ def _read_line(conn: Connection) -> str | None:
 
 
 def _parse_event(line: str | None) -> Event | None:
-    if not line or not line.startswith(DATA_PREFIX):
+    if line is None or not line.startswith(DATA_PREFIX):
         return None
     return Event.model_validate_json(line.removeprefix(DATA_PREFIX))
 ```
