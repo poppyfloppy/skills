@@ -8,15 +8,23 @@ shopt -s nullglob
 ROOT="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 PROFILE="$ROOT/platforms/claude-code.yaml"
 
+print_flow_mode() {
+  local reader="$ROOT/scripts/flow-mode.py"
+  [[ -f "$reader" ]] || return 1
+  command -v python3 >/dev/null || return 1
+  # SessionStart передаёт в контекст только stdout, включая предупреждение о неверном JSON.
+  python3 "$reader" "$1" 2>&1
+}
+
 for rules in "$ROOT"/rules/*.md; do
   cat "$rules"
   echo
 done
 
-project_dir="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
-mode_reader="$ROOT/scripts/flow-mode.py"
-if [[ -f "$project_dir/.dev-flow.json" && -f "$mode_reader" ]] && command -v python3 >/dev/null; then
-  python3 "$mode_reader" "$project_dir" || echo 'Проверь .dev-flow.json по правилам процесса.'
+start_dir="${CLAUDE_PROJECT_DIR:-$PWD}"
+project_dir=$(git -C "$start_dir" rev-parse --show-toplevel 2>/dev/null) || project_dir="$start_dir"
+if [[ -f "$project_dir/.dev-flow.json" ]]; then
+  print_flow_mode "$project_dir" || echo 'Проверь .dev-flow.json по правилам процесса.'
 fi
 
 [[ -f "$PROFILE" ]] || exit 0
