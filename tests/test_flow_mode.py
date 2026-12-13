@@ -1,10 +1,11 @@
+"""Check project mode selection through the CLI and session hook."""
+
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,13 +49,21 @@ class FlowModeTest(unittest.TestCase):
                 self.assertEqual(result.stdout.strip(), "experimental=false")
                 self.assertIn(".dev-flow.json", result.stderr)
 
-    def test_session_hook_uses_current_project(self):
+    def run_session_hook(self, plugin_root=ROOT):
         self.config.write_text('{"experimental":true}', encoding="utf-8")
-        result = subprocess.run(
+        return subprocess.run(
             ["bash", ROOT / "hooks/session-start.sh"],
             cwd=ROOT, check=True, text=True, capture_output=True,
             env={**os.environ, "CLAUDE_PROJECT_DIR": str(self.project),
-                 "CLAUDE_PLUGIN_ROOT": str(ROOT)},
-        )
-        self.assertIn("experimental=true", result.stdout.splitlines())
-        self.assertIn("## Платформа", result.stdout)
+                 "CLAUDE_PLUGIN_ROOT": str(plugin_root)},
+        ).stdout
+
+    def test_session_hook_uses_current_project(self):
+        output = self.run_session_hook()
+        self.assertIn("experimental=true", output.splitlines())
+        self.assertIn("## Платформа", output)
+
+    def test_session_hook_keeps_profile_without_mode_reader(self):
+        (self.project / "platforms").symlink_to(ROOT / "platforms")
+        output = self.run_session_hook(plugin_root=self.project)
+        self.assertIn("platform: claude-code", output.splitlines())
