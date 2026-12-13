@@ -11,12 +11,16 @@ def reject_non_json_number(token: str) -> None:
     raise ValueError(f"Недопустимое в JSON число: {token}")
 
 
+def parse_json(text: str) -> object:
+    return json.loads(text, parse_constant=reject_non_json_number)
+
+
 def session_directory(fallback: Path) -> Path:
     # После смены рабочего дерева CLAUDE_PROJECT_DIR может указывать на прежний проект.
     payload = "" if sys.stdin.isatty() else sys.stdin.read()
     if not payload.strip():
         return fallback
-    event = json.loads(payload)
+    event = parse_json(payload)
     cwd = event.get("cwd") if isinstance(event, dict) else None
     if not isinstance(cwd, str) or not Path(cwd).is_absolute():
         raise ValueError("SessionStart.cwd")
@@ -37,7 +41,7 @@ def git_root(start: Path) -> Path:
 def experimental_enabled(project_root: Path) -> bool:
     config = project_root / ".dev-flow.json"
     try:
-        settings = json.loads(config.read_text(encoding="utf-8"), parse_constant=reject_non_json_number)
+        settings = parse_json(config.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return False
     except (OSError, ValueError, RecursionError) as error:

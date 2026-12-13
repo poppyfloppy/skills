@@ -89,11 +89,15 @@ class FlowModeTest(unittest.TestCase):
         self.assertNotIn("experimental=true", output.splitlines())
 
     def test_bad_session_event_preserves_profile_without_guessing_mode(self):
-        output = self.run_session_hook(event="{")
-        self.assertNotIn("Traceback", output)
-        self.assertNotIn("experimental=true", output.splitlines())
-        self.assertIn("Проверь .dev-flow.json", output)
-        self.assertIn("platform: claude-code", output.splitlines())
+        invalid_number = json.dumps({"cwd": str(self.project), "other": float("nan")})
+        for event in ("{", invalid_number):
+            with self.subTest(event=event):
+                output = self.run_session_hook(event=event)
+                self.assertNotIn("Traceback", output)
+                self.assertNotIn("experimental=true", output.splitlines())
+                self.assertNotIn("experimental=false", output.splitlines())
+                self.assertIn("Проверь .dev-flow.json", output)
+                self.assertIn("platform: claude-code", output.splitlines())
 
     def test_session_hook_reports_invalid_config_in_context(self):
         output = self.run_session_hook('{"experimental":"true"}')
